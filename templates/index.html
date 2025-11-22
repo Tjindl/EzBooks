@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EzBooks - Receipt Management</title>
+    <link rel="stylesheet" href="/static/css/main.css">
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header fade-in">
+            <h1>📊 EzBooks</h1>
+            <p>Smart Receipt Management for Small Business</p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <!-- Stats Card -->
+                <div class="glass-card stats-card fade-in">
+                    <h3 class="mb-md">📈 Quick Stats</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Pending</span>
+                        <span class="stat-value" id="statPending">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">This Month</span>
+                        <span class="stat-value" id="statMonth">$0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Receipts</span>
+                        <span class="stat-value" id="statTotal">0</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="glass-card fade-in">
+                    <h3 class="mb-md">⚡ Quick Actions</h3>
+                    <button class="btn btn-primary w-full mb-sm" onclick="openExportModal()">
+                        📤 Export to Accountant
+                    </button>
+                    <button class="btn btn-secondary w-full mb-sm" onclick="openVendorModal()">
+                        🏪 Manage Vendors
+                    </button>
+                    <button class="btn btn-secondary w-full" onclick="openJobModal()">
+                        💼 Manage Jobs
+                    </button>
+                </div>
+
+                <!-- Favorite Vendors -->
+                <div class="glass-card fade-in">
+                    <h3 class="mb-md">⭐ Favorites</h3>
+                    <div id="favoriteVendors"></div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main>
+                <!-- Upload Zone -->
+                <div class="glass-card upload-zone fade-in" id="uploadZone">
+                    <div class="upload-icon">📸</div>
+                    <h3>Drop Receipts Here</h3>
+                    <p class="mb-md">or click to browse files</p>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        Choose Files
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" multiple accept="image/*,.pdf">
+                </div>
+
+                <!-- Batch Actions -->
+                <div class="flex-between mb-md">
+                    <h2>📋 Receipts</h2>
+                    <div class="flex gap-sm">
+                        <button class="btn btn-success" id="approveAllBtn" onclick="approveAll()"
+                            style="display: none;">
+                            ✓ Approve All
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadReceipts()">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Receipt Table -->
+                <div class="glass-card table-container fade-in">
+                    <table class="receipt-table" id="receiptTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                <th>Date</th>
+                                <th>Vendor</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Card</th>
+                                <th>Job</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="receiptTableBody">
+                            <tr>
+                                <td colspan="9" class="text-center text-muted">
+                                    No receipts yet. Upload some to get started!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>📤 Export Receipts</h2>
+                <button class="close-btn" onclick="closeModal('exportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-md">
+                    <label class="mb-sm">Start Date</label>
+                    <input type="date" class="form-input" id="exportStartDate">
+                </div>
+                <div class="mb-md">
+                    <label class="mb-sm">End Date</label>
+                    <input type="date" class="form-input" id="exportEndDate">
+                </div>
+                <div class="flex gap-sm">
+                    <button class="btn btn-primary" onclick="exportCSV()">📊 Export CSV</button>
+                    <button class="btn btn-primary" onclick="exportPDF()">📄 Export PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vendor Modal -->
+    <div class="modal-overlay" id="vendorModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🏪 Manage Vendors</h2>
+                <button class="close-btn" onclick="closeModal('vendorModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="vendorList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Modal -->
+    <div class="modal-overlay" id="jobModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>💼 Manage Jobs</h2>
+                <button class="close-btn" onclick="closeModal('jobModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-md">
+                    <input type="text" class="form-input" id="newJobName" placeholder="New job name...">
+                    <button class="btn btn-primary mt-sm" onclick="createJob()">+ Add Job</button>
+                </div>
+                <div id="jobList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
